@@ -7,6 +7,12 @@ import com.umc.movie.dto.FavoriteResponse;
 import com.umc.movie.dto.FavoriteStatusResponse;
 import com.umc.movie.interceptor.AuthInterceptor;
 import com.umc.movie.service.FavoriteService;
+import com.umc.movie.config.SwaggerConfig;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -22,11 +28,19 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
+@Tag(name = "즐겨찾기", description = "로그인한 회원의 영화 즐겨찾기 API")
+@SecurityRequirement(name = SwaggerConfig.BEARER_AUTH)
 public class FavoriteController {
 
     private final FavoriteService favoriteService;
 
     @PostMapping("/favorites")
+    @Operation(summary = "즐겨찾기 등록", description = "영화 ID를 내 즐겨찾기에 등록합니다.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "등록 성공"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "인증 토큰 없음", content = @Content),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "이미 즐겨찾기한 영화", content = @Content)
+    })
     public ResponseEntity<ApiResponse<FavoriteResponse>> create(
             @RequestAttribute(AuthInterceptor.MEMBER_ID) Long memberId,
             @RequestBody @Valid CreateFavoriteRequest request
@@ -37,6 +51,7 @@ public class FavoriteController {
     }
 
     @GetMapping("/favorites")
+    @Operation(summary = "내 즐겨찾기 조회", description = "내가 등록한 즐겨찾기를 최신순으로 조회합니다.")
     public ResponseEntity<ApiResponse<List<FavoriteResponse>>> getMyFavorites(
             @RequestAttribute(AuthInterceptor.MEMBER_ID) Long memberId
     ) {
@@ -45,6 +60,7 @@ public class FavoriteController {
     }
 
     @GetMapping("/favorites/{movieId}")
+    @Operation(summary = "즐겨찾기 여부 조회", description = "해당 영화가 내 즐겨찾기에 등록됐는지 조회합니다.")
     public ResponseEntity<ApiResponse<FavoriteStatusResponse>> getStatus(
             @RequestAttribute(AuthInterceptor.MEMBER_ID) Long memberId,
             @PathVariable Long movieId
@@ -54,6 +70,7 @@ public class FavoriteController {
     }
 
     @DeleteMapping("/favorites/{movieId}")
+    @Operation(summary = "즐겨찾기 해제", description = "해당 영화를 내 즐겨찾기에서 삭제합니다.")
     public ResponseEntity<ApiResponse<Void>> delete(
             @RequestAttribute(AuthInterceptor.MEMBER_ID) Long memberId,
             @PathVariable Long movieId

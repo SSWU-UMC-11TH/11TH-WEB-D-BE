@@ -5,6 +5,8 @@ import com.umc.movie.dto.LoginRequest;
 import com.umc.movie.dto.ApiResponse;
 import com.umc.movie.dto.LoginResponse;
 import com.umc.movie.service.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,11 +18,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@Tag(name = "인증", description = "로그인과 토큰 발급 API")
 public class AuthController {
 
     private final AuthService authService;
 
     @PostMapping("/login")
+    @Operation(summary = "로그인", description = "이메일과 비밀번호를 확인하고 이후 인증 API에서 사용할 JWT를 발급합니다.")
     public ResponseEntity<ApiResponse<LoginResponse>> login(
             @RequestBody @Valid LoginRequest request
     ) {
